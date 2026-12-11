@@ -1,0 +1,107 @@
+﻿{
+  "name": "Weekly Lead Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fb65168f-af2c-4815-8d1e-7d24d3c0ff5d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  COUNT(*) AS total_leads,\n  COUNT(*) FILTER (WHERE category = 'hot')  AS hot_leads,\n  COUNT(*) FILTER (WHERE category = 'warm') AS warm_leads,\n  COUNT(*) FILTER (WHERE category = 'cold') AS cold_leads,\n  COUNT(*) FILTER (WHERE replied_at IS NOT NULL) AS replied,\n  COUNT(*) FILTER (WHERE followup_sent_at IS NOT NULL) AS followed_up,\n  COALESCE(\n    ROUND(AVG(EXTRACT(EPOCH FROM (replied_at - created_at))) FILTER (WHERE replied_at >= created_at) / 60),\n    0\n  ) AS avg_reply_minutes\nFROM leads\nWHERE created_at >= now() - interval '7 days'\n  AND email NOT LIKE '%@example.com';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8cd95215-ca07-4079-9a99-199367a80d89",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "99vMNHQCjyD2OrfY",
+          "name": "Leads Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=YOUR_EMAIL@example.com",
+        "subject": "Weekly lead report",
+        "emailType": "text",
+        "message": "=Weekly Lead Report (last 7 days)\n\nTotal leads: {{ $json.total_leads }}\nHot: {{ $json.hot_leads }} | Warm: {{ $json.warm_leads }} | Cold: {{ $json.cold_leads }}\nReplied: {{ $json.replied }}\nFollowed up: {{ $json.followed_up }}\nAverage reply time: {{ $json.avg_reply_minutes }} minutes",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "19fcd3a8-ce2c-433e-bf55-aba12fea835f",
+      "name": "Send a message",
+      "webhookId": "44028607-c793-43aa-b6c8-d7474a81f3e0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9aeEDV16iWN7ZJmG",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "049ad253-5269-42ae-af8d-3c0f2621e9de",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73a1314574e0334abb99159a24be5c806b5388cf5b2cb14469e6baa63d3645f8"
+  },
+  "nodeGroups": [],
+  "id": "OmAKxn1OyiOjgFKB",
+  "tags": []
+}
