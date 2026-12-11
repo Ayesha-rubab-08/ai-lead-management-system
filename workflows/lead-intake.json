@@ -335,6 +335,7 @@
       "parameters": {
         "sendTo": "YOUR_EMAIL@example.com",
         "subject": "=ðŸ”¥ Hot lead: {{ $('Code in JavaScript').item.json.name }} (score {{ $('Code in JavaScript').item.json.score }})",
+        "emailType": "text",
         "message": "=New hot lead received.\n\nName: {{ $('Code in JavaScript').item.json.name }}\nEmail: {{ $('Code in JavaScript').item.json.email }}\nPhone: {{ $('Code in JavaScript').item.json.phone }}\nService: {{ $('Code in JavaScript').item.json.service }}\nScore: {{ $('Code in JavaScript').item.json.score }}\n\nAI summary: {{ $('Code in JavaScript').item.json.ai_summary }}\n\nMessage:\n{{ $('Code in JavaScript').item.json.message }}",
         "options": {
           "appendAttribution": false
@@ -425,7 +426,7 @@
             {
               "id": "caf1a68e-52f9-40c8-9b17-db95066c1f13",
               "name": "reply_to",
-              "value": "={{ $('Code in JavaScript').item.json.email.endsWith('@example.com') ? 'APNI_EMAIL@gmail.com' : $('Code in JavaScript').item.json.email }}",
+              "value": "={{ $('Code in JavaScript').item.json.email.endsWith('@example.com') ? 'YOUR_EMAIL@example.com' : $('Code in JavaScript').item.json.email }}",
               "type": "string"
             }
           ]
@@ -757,7 +758,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "999dfb53-361d-4150-919a-22d779edf2d5",
+  "versionId": "86af17a7-2a7f-4be6-8eff-595f677465c8",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "73a1314574e0334abb99159a24be5c806b5388cf5b2cb14469e6baa63d3645f8"
